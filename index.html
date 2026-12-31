@@ -55,16 +55,30 @@
         /* Print Styles for Clean PDF Export */
         @media print {
             @page {
-                size: A4;
-                margin: 0;
+                size: A4 portrait;
+                margin: 0mm;
             }
-            body {
+            html, body {
                 background: white !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .no-print {
                 display: none !important;
+            }
+            #main-layout, main {
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
             }
             #preview-container {
                 padding: 0 !important;
@@ -75,15 +89,20 @@
                 display: block !important;
             }
             .a4-paper {
-                width: 100% !important;
+                width: 210mm !important;
                 min-height: 297mm !important;
-                box-shadow: none !important;
-                margin: 0 !important;
-                border: none !important;
-            }
-            #main-layout {
-                display: block !important;
                 height: auto !important;
+                box-shadow: none !important;
+                margin: 0 auto !important;
+                border: none !important;
+                overflow: visible !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+            .print-avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
             }
         }
     </style>
@@ -310,7 +329,7 @@
             <!-- PREVIEW / PRINT PANEL -->
             <div id="preview-container" class="flex-1 overflow-auto bg-gray-200 p-4 sm:p-8 pt-14 md:pt-8 hidden">
                 <!-- A4 Document Sheet -->
-                <div id="a4-sheet" class="a4-paper overflow-hidden">
+                <div id="a4-sheet" class="a4-paper">
                     <!-- Rendered dynamically via JS -->
                 </div>
             </div>
@@ -1048,39 +1067,39 @@
                     </div>
 
                     <!-- ISI DOKUMEN -->
-                    <div class="px-10 sm:px-12 pb-6 flex-1">
+                    <div class="px-10 sm:px-12 pb-4 flex-1">
                         <!-- 1. Tujuan -->
-                        <div class="mb-4">
-                            <h3 class="text-xs font-extrabold text-gray-900 mb-1.5">1. &nbsp;Tujuan</h3>
-                            <ul class="list-disc list-outside ml-8 text-[11.5px] text-gray-800 space-y-1 leading-relaxed">
+                        <div class="mb-3 print-avoid-break">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-1">1. &nbsp;Tujuan</h3>
+                            <ul class="list-disc list-outside ml-8 text-[11px] text-gray-800 space-y-0.5 leading-snug">
                                 ${(sop.tujuan || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
                             </ul>
                         </div>
 
                         <!-- 2. Bahan dan Alat -->
-                        <div class="mb-4">
-                            <h3 class="text-xs font-extrabold text-gray-900 mb-1.5">2. &nbsp;Bahan dan Alat</h3>
-                            <ul class="list-disc list-outside ml-8 text-[11.5px] text-gray-800 space-y-1 leading-relaxed">
+                        <div class="mb-3 print-avoid-break">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-1">2. &nbsp;Bahan dan Alat</h3>
+                            <ul class="list-disc list-outside ml-8 text-[11px] text-gray-800 space-y-0.5 leading-snug">
                                 ${(sop.alat || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
                             </ul>
                         </div>
 
                         <!-- 3. Penanggung Jawab -->
-                        <div class="mb-4">
-                            <h3 class="text-xs font-extrabold text-gray-900 mb-1.5">3. &nbsp;Penanggung Jawab</h3>
-                            <ul class="list-disc list-outside ml-8 text-[11.5px] text-gray-800 space-y-1 leading-relaxed">
+                        <div class="mb-3 print-avoid-break">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-1">3. &nbsp;Penanggung Jawab</h3>
+                            <ul class="list-disc list-outside ml-8 text-[11px] text-gray-800 space-y-0.5 leading-snug">
                                 ${(sop.pic || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
                             </ul>
                         </div>
 
                         <!-- 4. Prosedur -->
-                        <div class="mb-6">
-                            <h3 class="text-xs font-extrabold text-gray-900 mb-2">4. &nbsp;${escapeHtml(sop.prosedurTitle || 'Prosedur Pelaksanaan')}</h3>
-                            <div class="space-y-3 ml-4">
+                        <div class="mb-4">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-1.5">4. &nbsp;${escapeHtml(sop.prosedurTitle || 'Prosedur Pelaksanaan')}</h3>
+                            <div class="space-y-2.5 ml-4">
                                 ${(sop.subProsedur || []).map(sub => `
-                                    <div>
-                                        <div class="text-[11.5px] font-bold text-gray-900 mb-1">${escapeHtml(sub.code)} &nbsp;${escapeHtml(sub.title)}</div>
-                                        <ul class="list-disc list-outside ml-6 text-[11.5px] text-gray-800 space-y-1 leading-relaxed text-justify">
+                                    <div class="print-avoid-break">
+                                        <div class="text-[11px] font-bold text-gray-900 mb-0.5">${escapeHtml(sub.code)} &nbsp;${escapeHtml(sub.title)}</div>
+                                        <ul class="list-disc list-outside ml-6 text-[11px] text-gray-800 space-y-0.5 leading-snug text-justify">
                                             ${(sub.steps || []).map(step => `<li>${escapeHtml(step)}</li>`).join('')}
                                         </ul>
                                     </div>
@@ -1089,23 +1108,23 @@
                         </div>
 
                         <!-- Penutup & Tanda Tangan -->
-                        <div class="mt-6 pt-2">
-                            <p class="text-[11.5px] text-gray-800 mb-6">${escapeHtml(sop.closing)}</p>
+                        <div class="mt-4 pt-1 print-avoid-break">
+                            <p class="text-[11px] text-gray-800 mb-4">${escapeHtml(sop.closing)}</p>
                             <div class="inline-block text-center min-w-[160px]">
-                                <div class="text-[11.5px] text-gray-800 mb-2">${escapeHtml(sop.regards)}</div>
-                                <div class="flex justify-center items-center h-12 my-1">
+                                <div class="text-[11px] text-gray-800 mb-1">${escapeHtml(sop.regards)}</div>
+                                <div class="flex justify-center items-center h-11 my-0.5">
                                     <svg class="w-28 h-10 text-gray-800" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M10 30 C 16 8, 22 8, 24 26 C 27 32, 34 12, 38 14 C 42 16, 42 28, 48 26 C 56 22, 72 20, 108 18"/>
                                     </svg>
                                 </div>
-                                <div class="border-t border-gray-500 pt-1.5 text-xs font-extrabold text-gray-900">${escapeHtml(sop.signer)}</div>
+                                <div class="border-t border-gray-500 pt-1 text-xs font-extrabold text-gray-900">${escapeHtml(sop.signer)}</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- FOOTER: Presisi sesuai referensi (garis atas terputus tipis di tengah, lengkungan sudut mulus, 4 logo brand) -->
-                <div class="relative h-[86px] bg-white overflow-hidden flex items-center justify-center shrink-0">
+                <div class="relative h-[86px] bg-white overflow-hidden flex items-center justify-center shrink-0 print-avoid-break">
                     <!-- Garis batas atas kiri & kanan (celah kecil di tengah sesuai referensi) -->
                     <div class="absolute top-0 left-0 right-0 flex items-center">
                         <div class="flex-1 h-[1.5px] bg-[#8b1a1a]"></div>
