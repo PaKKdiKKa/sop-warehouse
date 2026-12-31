@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen SOP - Warehouse Arcadia (Hong Tang)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Serif TC for the stamp -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .stamp-font {
+            font-family: 'Noto Serif TC', serif;
+        }
+        /* Pola kisi dekoratif oriental merah marun (presisi seperti referensi: medali 4-kuadran + kisi berundak) */
+        .oriental-pattern-dense {
+            background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238b1a1a' stroke-linecap='square' stroke-linejoin='miter'%3E%3C!-- Medali tengah (2 lingkaran konsentris + palang 4 kuadran bersudut) --%3E%3Ccircle cx='36' cy='36' r='13.5' stroke-width='1.9'/%3E%3Ccircle cx='36' cy='36' r='10.2' stroke-width='1.2'/%3E%3Cpath d='M34.2 26.2v8h-8M37.8 26.2v8h8M34.2 45.8v-8h-8M37.8 45.8v-8h8' stroke-width='1.2'/%3E%3Cpath d='M29.2 31.2h2.6v-2.6M42.8 31.2h-2.6v-2.6M29.2 40.8h2.6v2.6M42.8 40.8h-2.6v2.6' stroke-width='1'/%3E%3C!-- Medali sudut (diagonal half-tile) --%3E%3Ccircle cx='0' cy='0' r='13.5' stroke-width='1.9'/%3E%3Ccircle cx='0' cy='0' r='10.2' stroke-width='1.2'/%3E%3Cpath d='M1.8 9.8v-8h8M6.8 4.8h-2.6v-2.6' stroke-width='1.2'/%3E%3Ccircle cx='72' cy='0' r='13.5' stroke-width='1.9'/%3E%3Ccircle cx='72' cy='0' r='10.2' stroke-width='1.2'/%3E%3Cpath d='M70.2 9.8v-8h-8M65.2 4.8h2.6v-2.6' stroke-width='1.2'/%3E%3Ccircle cx='0' cy='72' r='13.5' stroke-width='1.9'/%3E%3Ccircle cx='0' cy='72' r='10.2' stroke-width='1.2'/%3E%3Cpath d='M1.8 62.2v8h8M6.8 67.2h-2.6v2.6' stroke-width='1.2'/%3E%3Ccircle cx='72' cy='72' r='13.5' stroke-width='1.9'/%3E%3Ccircle cx='72' cy='72' r='10.2' stroke-width='1.2'/%3E%3Cpath d='M70.2 62.2v8h-8M65.2 67.2h2.6v2.6' stroke-width='1.2'/%3E%3C!-- Kisi siku-siku penghubung antar medali --%3E%3Cpath d='M16 0v8h8v8h-8v8H0M56 0v8h-8v8h8v8h16M16 72v-8h8v-8h-8v-8H0M56 72v-8h-8v-8h8v-8h16' stroke-width='1.35'/%3E%3Cpath d='M36 0v22M36 50v22M0 36h22M50 36h22' stroke-width='1.45'/%3E%3Cpath d='M28 16h16M28 56h16M16 28v16M56 28v16' stroke-width='1.35'/%3E%3Cpath d='M32 6h8M32 66h8M6 32v8M66 32v8' stroke-width='1.1'/%3E%3Cpath d='M20 20h4v4h-4zM48 20h4v4h-4zM20 48h4v4h-4zM48 48h4v4h-4z' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 62px 62px;
+            background-position: right center;
+        }
+        /* A4 Paper Simulation for Preview */
+        .a4-paper {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print Styles for Clean PDF Export */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #preview-container {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+                overflow: visible !important;
+                height: auto !important;
+                display: block !important;
+            }
+            .a4-paper {
+                width: 100% !important;
+                min-height: 297mm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                border: none !important;
+            }
+            #main-layout {
+                display: block !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800 h-screen overflow-hidden flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="no-print bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shadow-sm z-20 shrink-0">
+        <div class="flex items-center gap-3">
+            <!-- Mini Stamp Logo -->
+            <div class="w-9 h-9 rounded-md border-2 border-red-800 flex items-center justify-center bg-red-800 text-white font-bold text-xs stamp-font leading-none text-center shadow-sm">
+                紅<br>糖
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-900 text-sm sm:text-base leading-tight">SOP Warehouse Studio</h1>
+                <p class="text-xs text-gray-500 hidden sm:block">Warehouse Arcadia • Hong Tang</p>
+            </div>
+        </div>
+
+        <!-- View Mode Tabs (Mobile & Desktop) -->
+        <div class="flex items-center bg-gray-100 p-1 rounded-lg">
+            <button id="tab-edit" onclick="switchView('edit')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white text-red-800 shadow-sm flex items-center gap-1.5">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span>Editor</span>
+            </button>
+            <button id="tab-preview" onclick="switchView('preview')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-gray-600 hover:text-gray-900 flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>Preview & Print</span>
+            </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2">
+            <!-- Indikator Status Cloud Google Sheets -->
+            <div id="sync-status" class="hidden md:flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600" title="Status Koneksi Google Sheets">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+                <span id="sync-text">Lokal</span>
+            </div>
+            <button id="btn-auth" onclick="handleAuthClick()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-800 hover:bg-red-100 text-xs sm:text-sm font-medium transition">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Login Admin</span>
+            </button>
+            <button id="btn-save" onclick="saveAndSync()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs sm:text-sm font-medium transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan</span>
+            </button>
+            <button onclick="printPDF()" class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg bg-red-800 hover:bg-red-900 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Cetak / PDF</span>
+                <span class="sm:hidden">PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div id="main-layout" class="flex-1 flex overflow-hidden">
+
+        <!-- Sidebar: List of SOPs -->
+        <aside id="sidebar" class="no-print w-64 sm:w-72 bg-white border-r border-gray-200 flex flex-col shrink-0 hidden md:flex">
+            <div id="admin-add-container" class="p-3 border-b border-gray-100">
+                <button onclick="createNewSOP()" class="w-full py-2 px-3 bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    Tambah SOP Baru
+                </button>
+            </div>
+            <div class="px-3 py-2 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                Daftar Dokumen SOP (<span id="sop-count">0</span>)
+            </div>
+            <div id="sop-list" class="flex-1 overflow-y-auto px-2 pb-4 space-y-1">
+                <!-- SOP Items populated by JS -->
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="flex-1 flex overflow-hidden relative">
+
+            <!-- Mobile SOP Selector Dropdown -->
+            <div class="no-print md:hidden absolute top-0 left-0 right-0 bg-white border-b border-gray-200 p-2 z-10 flex gap-2 items-center">
+                <select id="mobile-sop-select" onchange="selectSOP(this.value)" class="flex-1 text-xs border border-gray-300 rounded-md px-2 py-1.5 bg-gray-50 font-medium focus:outline-none focus:ring-2 focus:ring-red-700"></select>
+                <button id="mobile-btn-add" onclick="createNewSOP()" class="p-1.5 bg-red-800 text-white rounded-md shrink-0" title="Tambah SOP Baru">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <button id="mobile-btn-del" onclick="confirmDeleteCurrentSOP()" class="p-1.5 bg-gray-100 text-red-600 rounded-md shrink-0" title="Hapus SOP">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- EDITOR PANEL -->
+            <div id="editor-container" class="no-print flex-1 overflow-y-auto p-4 sm:p-6 pt-14 md:pt-6 bg-gray-50">
+                <div class="max-w-3xl mx-auto space-y-6 pb-20">
+
+                    <!-- Header Info Card -->
+                    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+                            <h2 class="font-bold text-gray-800 flex items-center gap-2 text-sm sm:text-base">
+                                <i data-lucide="file-text" class="w-4 h-4 text-red-800"></i>
+                                Informasi Utama Dokumen
+                            </h2>
+                            <div class="flex gap-2">
+                                <button onclick="duplicateCurrentSOP()" class="text-xs px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center gap-1 transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplikat
+                                </button>
+                                <button onclick="confirmDeleteCurrentSOP()" class="text-xs px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 flex items-center gap-1 transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Judul SOP</label>
+                                <input id="inp-title" type="text" oninput="updateField('title', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 focus:border-red-700 outline-none" placeholder="Contoh: PENERIMAAN BARANG DATANG">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Header Judul Besar</label>
+                                <input id="inp-headerTitle" type="text" oninput="updateField('headerTitle', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Sub-brand / Perusahaan</label>
+                                <input id="inp-brand" type="text" oninput="updateField('brand', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Gudang (Kop Surat)</label>
+                                <input id="inp-warehouse" type="text" oninput="updateField('warehouse', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Alamat Gudang (Kop Surat)</label>
+                                <input id="inp-address" type="text" oninput="updateField('address', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 1. Tujuan -->
+                    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-bold text-gray-800 text-sm sm:text-base">1. Tujuan</h2>
+                            <button onclick="addSimpleItem('tujuan')" class="text-xs px-2.5 py-1 bg-red-50 text-red-800 hover:bg-red-100 rounded-md font-medium flex items-center gap-1 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Poin
+                            </button>
+                        </div>
+                        <div id="editor-tujuan" class="space-y-2"></div>
+                    </section>
+
+                    <!-- 2. Bahan dan Alat -->
+                    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-bold text-gray-800 text-sm sm:text-base">2. Bahan dan Alat</h2>
+                            <button onclick="addSimpleItem('alat')" class="text-xs px-2.5 py-1 bg-red-50 text-red-800 hover:bg-red-100 rounded-md font-medium flex items-center gap-1 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Item
+                            </button>
+                        </div>
+                        <div id="editor-alat" class="space-y-2"></div>
+                    </section>
+
+                    <!-- 3. Penanggung Jawab -->
+                    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-bold text-gray-800 text-sm sm:text-base">3. Penanggung Jawab</h2>
+                            <button onclick="addSimpleItem('pic')" class="text-xs px-2.5 py-1 bg-red-50 text-red-800 hover:bg-red-100 rounded-md font-medium flex items-center gap-1 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah PIC
+                            </button>
+                        </div>
+                        <div id="editor-pic" class="space-y-2"></div>
+                    </section>
+
+                    <!-- 4. Prosedur -->
+                    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+                            <div>
+                                <h2 class="font-bold text-gray-800 text-sm sm:text-base">4. Prosedur Pelaksanaan</h2>
+                                <input id="inp-prosedurTitle" type="text" oninput="updateField('prosedurTitle', this.value)" class="mt-1 text-xs text-gray-500 border-b border-dashed border-gray-300 focus:border-red-700 outline-none w-64" placeholder="Judul Bagian 4">
+                            </div>
+                            <button onclick="addSubProcedure()" class="text-xs px-3 py-1.5 bg-red-800 text-white hover:bg-red-900 rounded-md font-medium flex items-center gap-1 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Sub-Prosedur
+                            </button>
+                        </div>
+                        <div id="editor-prosedur" class="space-y-5"></div>
+                    </section>
+
+                    <!-- Penutup & Tanda Tangan -->
+                    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <h2 class="font-bold text-gray-800 text-sm sm:text-base mb-4 pb-2 border-b border-gray-100">Penutup & Tanda Tangan</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Kalimat Penutup</label>
+                                <textarea id="inp-closing" rows="2" oninput="updateField('closing', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Salam Penutup</label>
+                                <input id="inp-regards" type="text" oninput="updateField('regards', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Penanda Tangan</label>
+                                <input id="inp-signer" type="text" oninput="updateField('signer', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Footer Kontak -->
+                    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <h2 class="font-bold text-gray-800 text-sm sm:text-base mb-4 pb-2 border-b border-gray-100">Footer Dokumen (Opsional)</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Lokasi Singkat</label>
+                                <input id="inp-footerLoc" type="text" oninput="updateField('footerLoc', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none" placeholder="Tangerang Kota">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Telepon</label>
+                                <input id="inp-footerPhone" type="text" oninput="updateField('footerPhone', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none" placeholder="-">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
+                                <input id="inp-footerEmail" type="text" oninput="updateField('footerEmail', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none" placeholder="-">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Website</label>
+                                <input id="inp-footerWeb" type="text" oninput="updateField('footerWeb', this.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none" placeholder="-">
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- PREVIEW / PRINT PANEL -->
+            <div id="preview-container" class="flex-1 overflow-auto bg-gray-200 p-4 sm:p-8 pt-14 md:pt-8 hidden">
+                <!-- A4 Document Sheet -->
+                <div id="a4-sheet" class="a4-paper overflow-hidden">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 bg-gray-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-sm flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+        <span id="toast-msg">Tersimpan</span>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="delete-modal" class="no-print fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl">
+            <h3 class="font-bold text-gray-900 text-lg mb-2">Hapus Dokumen SOP?</h3>
+            <p class="text-sm text-gray-600 mb-5">Dokumen "<span id="delete-sop-name" class="font-semibold"></span>" akan dihapus dari daftar. Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">Batal</button>
+                <button onclick="executeDeleteSOP()" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Admin Modal -->
+    <div id="login-modal" class="no-print fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-red-100 text-red-800 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-base">Login Admin</h3>
+                </div>
+                <button onclick="closeLoginModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-gray-500 mb-4">Masuk sebagai admin untuk menambah, mengedit, atau menghapus dokumen SOP.</p>
+            <form onsubmit="submitLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Username</label>
+                    <input id="login-user" type="text" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none" placeholder="admin">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Password</label>
+                    <input id="login-pass" type="password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none" placeholder="••••••">
+                </div>
+                <p id="login-error" class="text-xs text-red-600 hidden font-medium">Username atau password salah!</p>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-red-800 hover:bg-red-900 rounded-lg">Masuk</button>
+                </div>
+            </form>
+            <p class="text-[11px] text-gray-400 mt-4 text-center border-t border-gray-100 pt-3">
+                Default: <strong>admin</strong> / <strong>admin123</strong>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // KONFIGURASI GOOGLE SHEETS (Tempelkan URL Web App di sini)
+        // Contoh: 'https://script.google.com/macros/s/XXXX/exec'
+        // Biarkan kosong ('') jika hanya menggunakan penyimpanan lokal.
+        // ============================================================
+        const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzpfNsB0NuuP5l-1b48qWttVrVG7IQgXvwi9VHR3n6l_JwboHCcMAcNuNZVM2uLSCNG2Q/exec';
+
+        // Default SOP Data based strictly on the uploaded document
+        const DEFAULT_SOPS = [
+            {
+                id: 'sop-1',
+                headerTitle: 'STANDARD OPERATING PROCEDURE',
+                title: 'PENERIMAAN BARANG DATANG',
+                brand: 'HONG TANG',
+                warehouse: 'WAREHOUSE ARCADIA',
+                address: 'Pergudangan Arcadia Blok G21 No.3 Kelurahan Batu Ceper Kecamatan Batu Ceper Tangerang Kota',
+                tujuan: [
+                    'Untuk menjelaskan kegiatan penerimaan barang di gudang dan untuk memastikan bahwa barang yang telah diterima sesuai dengan purchase order (PO) dan sesuai dengan kategori halal.',
+                    'Memberikan pedoman kepada Person In Charge (PIC) dalam melaksanakan dan menjalankan tugas operasional perusahaan dengan baik, efektif, dan efisien.'
+                ],
+                alat: [
+                    'Surat Pesanan PO (Purchase Order)',
+                    'Form Checklist Penerimaan',
+                    'Label Gun (Untuk Identifikasi tanggal Kedatangan)',
+                    'Kartu Stock',
+                    'Timbangan',
+                    'Troley'
+                ],
+                pic: [
+                    'Admin Inbound & All Crew Warehouse',
+                    'Kepala Gudang'
+                ],
+                prosedurTitle: 'Prosedur Penerimaan Barang',
+                subProsedur: [
+                    {
+                        code: '4.1',
+                        title: 'Prosedur Penerimaan Barang dari Supplier',
+                        steps: [
+                            'Setiap supplier yang datang HARUS melampirkan Surat Jalan (Dilengkapi Cap Supplier) dan menyertakan Hardcopy / Softcopy PO (Purchase Order).',
+                            'Admin Inbound memastikan Supplier membawa kelengkapan dokumen berupa Surat Jalan dan Purchase Order (PO) yang SESUAI.',
+                            'Jika Surat Jalan dengan Purchase Order sesuai, maka bisa dilanjutkan ke tahap pengecheckan berikutnya.',
+                            'Selama tim inbound melakukan pengecheckan, Supplier TIDAK BOLEH pulang atau pergi sebelum proses pengecheckan selesai.',
+                            'Tim Inbound melakukan pengecheckan berdasarkan Form Checklist Halal, yaitu pengecheckkan berdasarkan kondisi mobil (memastikan tidak ada kontaminasi dari barang haram/najis), kondisi fisik barang, kesesuaian jumlah barang dengan PO (Purchase Order).',
+                            'Jika kondisi fisik barang tidak sesuai standar yang telah ditentukan, maka pihak tim inbound BERHAK MENOLAK barang yang kondisi fisiknya tidak sesuai standar serta mencoret lalu ditulis kuantiti sesuai fisik jumlah barang pada Surat Jalan dan PO (Purchase Order) yang dibawa oleh supplier disertai note/catatan permasalahannya, serta melaporkan kepada Atasan dan Pihak Terkait.',
+                            'Jika jumlah barang di Surat Jalan TIDAK SESUAI / KURANG DARI PO (Purchase Order) (kurang kirim/partial), maka tim inbound melakukan penerimaan barang sesuai kondisi fisik kedatangan, serta melaporkan kepada Atasan dan Pihak Terkait.',
+                            'Setelah penerimaan barang oleh tim inbound, baik partial maupun lengkap, menginformasikan ke crew warehouse untuk meletakkan barang sesuai kategori penyimpanan dan mengupdate kartu stock setiap barang kedatangan.',
+                            'Tim Warehouse meletakkan barang sesuai kategori penyimpanan serta melakukan input kartu stock setiap barang yang datang dari tim inbound maupun barang keluar untuk proses produksi, serta tim warehouse harus menjaga baik kebersihan maupun kerapihan barang.',
+                            'Admin Inbound setiap harinya HARUS mengupdate dan menginformasikan PO (Purchase Order) yang PENDING/BELUM DATANG/MELEWATI Require Date PR (Purchase Request) kepada atasan dan pihak terkait.'
+                        ]
+                    },
+                    {
+                        code: '4.2',
+                        title: 'Form Kedatangan Bahan Baku',
+                        steps: [
+                            'Dilampirkan sesuai format pencatatan kedatangan bahan baku harian gudang.'
+                        ]
+                    },
+                    {
+                        code: '4.3',
+                        title: 'Form Komplain Bahan Baku / Berita Acara',
+                        steps: [
+                            'Diisi jika ditemukan bahan baku / barang yang dikirim tidak sesuai kualitas maupun jumlah/berat barang disertai dengan bukti foto surat jalan dan kondisi fisik barang.'
+                        ]
+                    }
+                ],
+                closing: 'Harap Langkah-langkah diatas dilakukan untuk operasional warehouse berjalan secara optimal.',
+                regards: 'Hormat Saya,',
+                signer: 'PaKK_diKKa',
+                footerLoc: 'Batu Ceper, Tangerang Kota',
+                footerPhone: '',
+                footerEmail: '',
+                footerWeb: ''
+            }
+        ];
+
+        // App State
+        let sops = [];
+        let activeSopId = null;
+        let currentView = 'preview';
+        let isAdmin = false;
+        const STORAGE_KEY = 'warehouse_arcadia_sops_v1';
+        const AUTH_KEY = 'warehouse_arcadia_admin';
+        const ADMIN_USER = 'admin';
+        const ADMIN_PASS = 'admin123';
+
+        // Helper: URL Google Apps Script (langsung dari konfigurasi HTML)
+        function getGoogleSheetUrl() {
+            return GOOGLE_SHEET_URL.trim();
+        }
+
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-text');
+            if (!dot || !label) return;
+
+            dot.className = 'w-2 h-2 rounded-full ';
+            if (state === 'online') dot.className += 'bg-green-500';
+            else if (state === 'syncing') dot.className += 'bg-yellow-500 animate-pulse';
+            else if (state === 'error') dot.className += 'bg-red-500';
+            else dot.className += 'bg-gray-400';
+
+            label.textContent = text;
+        }
+
+        // Helper: Toast Notification
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast || !toastMsg) return;
+
+            // Recreate the icon element because Lucide replaces <i> with <svg>
+            const existingIcon = toast.querySelector('svg, i');
+            if (existingIcon) {
+                existingIcon.remove();
+            }
+
+            const icon = document.createElement('i');
+            if (isError) {
+                icon.className = 'w-4 h-4 text-red-400 shrink-0';
+                icon.setAttribute('data-lucide', 'alert-circle');
+            } else {
+                icon.className = 'w-4 h-4 text-green-400 shrink-0';
+                icon.setAttribute('data-lucide', 'check-circle');
+            }
+
+            toast.insertBefore(icon, toastMsg);
+            toastMsg.textContent = msg;
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Helper: Escape HTML
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Initialize App
+        function initApp() {
+            isAdmin = localStorage.getItem(AUTH_KEY) === 'true';
+            loadLocalData();
+
+            if (sops.length === 0) {
+                sops = JSON.parse(JSON.stringify(DEFAULT_SOPS));
+                saveLocalData();
+            }
+
+            activeSopId = sops[0].id;
+            updateAuthUI();
+            renderSidebar();
+            renderEditor();
+            renderPreview();
+
+            // Jika URL Google Sheets sudah ada, tarik data terbaru di background
+            if (getGoogleSheetUrl()) {
+                setSyncStatus('online', 'Sheets Terhubung');
+                loadFromGoogleSheets(false);
+            } else {
+                setSyncStatus('local', 'Lokal');
+            }
+
+            // Default ke mode preview jika bukan admin, editor jika admin
+            switchView(isAdmin ? 'edit' : 'preview');
+            lucide.createIcons();
+        }
+
+        function loadLocalData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                sops = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                sops = [];
+            }
+        }
+
+        function saveLocalData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sops));
+        }
+
+        function getActiveSOP() {
+            return sops.find(s => s.id === activeSopId) || sops[0];
+        }
+
+        // View Switching
+        function switchView(view) {
+            currentView = view;
+            const editor = document.getElementById('editor-container');
+            const preview = document.getElementById('preview-container');
+            const tabEdit = document.getElementById('tab-edit');
+            const tabPreview = document.getElementById('tab-preview');
+
+            if (view === 'edit') {
+                if (!isAdmin) {
+                    openLoginModal();
+                    return;
+                }
+                editor.classList.remove('hidden');
+                preview.classList.add('hidden');
+                tabEdit.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white text-red-800 shadow-sm flex items-center gap-1.5';
+                tabPreview.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-gray-600 hover:text-gray-900 flex items-center gap-1.5';
+                renderEditor();
+            } else {
+                editor.classList.add('hidden');
+                preview.classList.remove('hidden');
+                tabPreview.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white text-red-800 shadow-sm flex items-center gap-1.5';
+                tabEdit.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-gray-600 hover:text-gray-900 flex items-center gap-1.5';
+                renderPreview();
+            }
+        }
+
+        // Auth Functions
+        function handleAuthClick() {
+            if (isAdmin) {
+                isAdmin = false;
+                localStorage.setItem(AUTH_KEY, 'false');
+                updateAuthUI();
+                switchView('preview');
+                showToast('Berhasil logout dari mode Admin');
+            } else {
+                openLoginModal();
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function submitLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                isAdmin = true;
+                localStorage.setItem(AUTH_KEY, 'true');
+                closeLoginModal();
+                updateAuthUI();
+                switchView('edit');
+                showToast('Login Admin berhasil');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function updateAuthUI() {
+            const btnAuth = document.getElementById('btn-auth');
+            const adminAdd = document.getElementById('admin-add-container');
+            const btnSave = document.getElementById('btn-save');
+            const tabEdit = document.getElementById('tab-edit');
+            const mobileAdd = document.getElementById('mobile-btn-add');
+            const mobileDel = document.getElementById('mobile-btn-del');
+
+            if (isAdmin) {
+                btnAuth.innerHTML = `<i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">Logout</span>`;
+                btnAuth.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-xs sm:text-sm font-medium transition';
+                adminAdd.classList.remove('hidden');
+                btnSave.classList.remove('hidden');
+                tabEdit.classList.remove('hidden');
+                mobileAdd.classList.remove('hidden');
+                mobileDel.classList.remove('hidden');
+            } else {
+                btnAuth.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span class="hidden sm:inline">Login Admin</span>`;
+                btnAuth.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-800 hover:bg-red-100 text-xs sm:text-sm font-medium transition';
+                adminAdd.classList.add('hidden');
+                btnSave.classList.add('hidden');
+                mobileAdd.classList.add('hidden');
+                mobileDel.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // Cloud / Google Sheets Sync
+        async function loadFromGoogleSheets(notify = false) {
+            const url = getGoogleSheetUrl();
+            if (!url) {
+                if (notify) showToast('URL Google Sheets belum diatur', true);
+                return;
+            }
+            setSyncStatus('syncing', 'Memuat...');
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    sops = data;
+                    saveLocalData();
+                    if (!sops.some(s => s.id === activeSopId)) {
+                        activeSopId = sops[0].id;
+                    }
+                    renderSidebar();
+                    renderEditor();
+                    renderPreview();
+                    setSyncStatus('online', 'Tersinkron');
+                    if (notify) showToast('Data berhasil ditarik dari Google Sheets');
+                } else {
+                    setSyncStatus('online', 'Sheets Kosong');
+                    if (notify) showToast('Data di Google Sheets masih kosong');
+                }
+            } catch (err) {
+                console.error(err);
+                setSyncStatus('error', 'Gagal Sinkron');
+                if (notify) showToast('Gagal menarik data dari Google Sheets', true);
+            }
+        }
+
+        async function saveAndSync() {
+            saveLocalData();
+            const url = getGoogleSheetUrl();
+            if (!url) {
+                showToast('Tersimpan di penyimpanan lokal');
+                return;
+            }
+            setSyncStatus('syncing', 'Menyimpan...');
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'saveAll', sops })
+                });
+                setSyncStatus('online', 'Tersimpan Cloud');
+                showToast('Tersimpan lokal & dikirim ke Google Sheets');
+            } catch (err) {
+                console.error(err);
+                setSyncStatus('error', 'Gagal Cloud');
+                showToast('Tersimpan lokal, gagal sinkron ke Cloud', true);
+            }
+        }
+
+        // Sidebar & CRUD SOP
+        function renderSidebar() {
+            const list = document.getElementById('sop-list');
+            const mobileSelect = document.getElementById('mobile-sop-select');
+            document.getElementById('sop-count').textContent = sops.length;
+
+            list.innerHTML = sops.map(sop => {
+                const isActive = sop.id === activeSopId;
+                return `
+                    <button onclick="selectSOP('${sop.id}')" class="w-full text-left px-3 py-2.5 rounded-lg transition flex items-start gap-2.5 ${isActive ? 'bg-red-800 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'}">
+                        <i data-lucide="file-text" class="w-4 h-4 mt-0.5 shrink-0 ${isActive ? 'text-red-200' : 'text-gray-400'}"></i>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold truncate">${escapeHtml(sop.title || 'Tanpa Judul')}</div>
+                            <div class="text-[10px] truncate ${isActive ? 'text-red-100' : 'text-gray-400'}">${escapeHtml(sop.warehouse || '')}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            mobileSelect.innerHTML = sops.map(sop => `
+                <option value="${sop.id}" ${sop.id === activeSopId ? 'selected' : ''}>${escapeHtml(sop.title || 'Tanpa Judul')}</option>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function selectSOP(id) {
+            activeSopId = id;
+            renderSidebar();
+            renderEditor();
+            renderPreview();
+        }
+
+        function createNewSOP() {
+            if (!isAdmin) return openLoginModal();
+            const newId = 'sop-' + Date.now();
+            const newSop = {
+                id: newId,
+                headerTitle: 'STANDARD OPERATING PROCEDURE',
+                title: 'SOP BARU',
+                brand: 'HONG TANG',
+                warehouse: 'WAREHOUSE ARCADIA',
+                address: 'Pergudangan Arcadia Blok G21 No.3 Kelurahan Batu Ceper Kecamatan Batu Ceper Tangerang Kota',
+                tujuan: ['Menjelaskan standar operasional pelaksanaan tugas.'],
+                alat: ['Form Checklist'],
+                pic: ['Crew Warehouse'],
+                prosedurTitle: 'Prosedur Pelaksanaan',
+                subProsedur: [
+                    { code: '4.1', title: 'Langkah Utama', steps: ['Tuliskan langkah pertama di sini.'] }
+                ],
+                closing: 'Harap Langkah-langkah diatas dilakukan untuk operasional warehouse berjalan secara optimal.',
+                regards: 'Hormat Saya,',
+                signer: 'PaKK_diKKa',
+                footerLoc: 'Batu Ceper, Tangerang Kota',
+                footerPhone: '',
+                footerEmail: '',
+                footerWeb: ''
+            };
+            sops.push(newSop);
+            activeSopId = newId;
+            saveLocalData();
+            renderSidebar();
+            renderEditor();
+            renderPreview();
+            switchView('edit');
+            showToast('SOP baru berhasil ditambahkan');
+        }
+
+        function duplicateCurrentSOP() {
+            if (!isAdmin) return openLoginModal();
+            const current = getActiveSOP();
+            if (!current) return;
+            const copy = JSON.parse(JSON.stringify(current));
+            copy.id = 'sop-' + Date.now();
+            copy.title = current.title + ' (Copy)';
+            sops.push(copy);
+            activeSopId = copy.id;
+            saveLocalData();
+            renderSidebar();
+            renderEditor();
+            renderPreview();
+            showToast('SOP berhasil diduplikat');
+        }
+
+        function confirmDeleteCurrentSOP() {
+            if (!isAdmin) return openLoginModal();
+            if (sops.length <= 1) {
+                showToast('Minimal harus ada 1 dokumen SOP', true);
+                return;
+            }
+            const current = getActiveSOP();
+            document.getElementById('delete-sop-name').textContent = current.title;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+
+        function executeDeleteSOP() {
+            sops = sops.filter(s => s.id !== activeSopId);
+            activeSopId = sops[0].id;
+            saveLocalData();
+            closeDeleteModal();
+            renderSidebar();
+            renderEditor();
+            renderPreview();
+            showToast('Dokumen SOP dihapus');
+        }
+
+        // Field Updates & List Editors
+        function updateField(field, value) {
+            const sop = getActiveSOP();
+            if (!sop) return;
+            sop[field] = value;
+            saveLocalData();
+            if (field === 'title' || field === 'warehouse') renderSidebar();
+            renderPreview();
+        }
+
+        function renderEditor() {
+            const sop = getActiveSOP();
+            if (!sop) return;
+
+            document.getElementById('inp-title').value = sop.title || '';
+            document.getElementById('inp-headerTitle').value = sop.headerTitle || '';
+            document.getElementById('inp-brand').value = sop.brand || '';
+            document.getElementById('inp-warehouse').value = sop.warehouse || '';
+            document.getElementById('inp-address').value = sop.address || '';
+            document.getElementById('inp-prosedurTitle').value = sop.prosedurTitle || '';
+            document.getElementById('inp-closing').value = sop.closing || '';
+            document.getElementById('inp-regards').value = sop.regards || '';
+            document.getElementById('inp-signer').value = sop.signer || '';
+            document.getElementById('inp-footerLoc').value = sop.footerLoc || '';
+            document.getElementById('inp-footerPhone').value = sop.footerPhone || '';
+            document.getElementById('inp-footerEmail').value = sop.footerEmail || '';
+            document.getElementById('inp-footerWeb').value = sop.footerWeb || '';
+
+            renderSimpleList('tujuan', sop.tujuan || []);
+            renderSimpleList('alat', sop.alat || []);
+            renderSimpleList('pic', sop.pic || []);
+            renderProceduresEditor(sop.subProsedur || []);
+            lucide.createIcons();
+        }
+
+        function renderSimpleList(key, items) {
+            const container = document.getElementById('editor-' + key);
+            container.innerHTML = items.map((item, idx) => `
+                <div class="flex items-start gap-2">
+                    <span class="text-xs font-semibold text-gray-400 mt-2.5 w-5 text-right">${idx + 1}.</span>
+                    <textarea rows="2" oninput="updateSimpleItem('${key}', ${idx}, this.value)" class="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-700 outline-none">${escapeHtml(item)}</textarea>
+                    <button onclick="removeSimpleItem('${key}', ${idx})" class="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition" title="Hapus">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addSimpleItem(key) {
+            const sop = getActiveSOP();
+            if (!sop[key]) sop[key] = [];
+            sop[key].push('');
+            saveLocalData();
+            renderSimpleList(key, sop[key]);
+            renderPreview();
+            lucide.createIcons();
+        }
+
+        function updateSimpleItem(key, idx, val) {
+            const sop = getActiveSOP();
+            sop[key][idx] = val;
+            saveLocalData();
+            renderPreview();
+        }
+
+        function removeSimpleItem(key, idx) {
+            const sop = getActiveSOP();
+            sop[key].splice(idx, 1);
+            saveLocalData();
+            renderSimpleList(key, sop[key]);
+            renderPreview();
+            lucide.createIcons();
+        }
+
+        // Sub-Procedures Editor
+        function renderProceduresEditor(subs) {
+            const container = document.getElementById('editor-prosedur');
+            container.innerHTML = subs.map((sub, sIdx) => `
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50/70">
+                    <div class="flex items-center gap-2 mb-3">
+                        <input type="text" value="${escapeHtml(sub.code)}" oninput="updateSubField(${sIdx}, 'code', this.value)" class="w-16 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-center focus:ring-2 focus:ring-red-700 outline-none" placeholder="4.1">
+                        <input type="text" value="${escapeHtml(sub.title)}" oninput="updateSubField(${sIdx}, 'title', this.value)" class="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm font-semibold focus:ring-2 focus:ring-red-700 outline-none" placeholder="Judul Sub-Prosedur">
+                        <button onclick="removeSubProcedure(${sIdx})" class="p-1.5 text-red-500 hover:bg-red-100 rounded transition" title="Hapus Sub-Prosedur">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-2 pl-2 border-l-2 border-red-200">
+                        ${(sub.steps || []).map((step, stIdx) => `
+                            <div class="flex items-start gap-2">
+                                <span class="text-xs font-medium text-gray-400 mt-2 w-5 text-right">${stIdx + 1}.</span>
+                                <textarea rows="2" oninput="updateStep(${sIdx}, ${stIdx}, this.value)" class="flex-1 px-3 py-1.5 border border-gray-300 rounded text-xs sm:text-sm bg-white focus:ring-2 focus:ring-red-700 outline-none">${escapeHtml(step)}</textarea>
+                                <button onclick="removeStep(${sIdx}, ${stIdx})" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                        <button onclick="addStep(${sIdx})" class="mt-2 text-xs px-2.5 py-1 bg-white border border-gray-300 hover:border-red-700 hover:text-red-800 rounded font-medium flex items-center gap-1 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Langkah
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addSubProcedure() {
+            const sop = getActiveSOP();
+            if (!sop.subProsedur) sop.subProsedur = [];
+            const nextNum = sop.subProsedur.length + 1;
+            sop.subProsedur.push({ code: `4.${nextNum}`, title: 'Sub-Prosedur Baru', steps: [''] });
+            saveLocalData();
+            renderProceduresEditor(sop.subProsedur);
+            renderPreview();
+            lucide.createIcons();
+        }
+
+        function removeSubProcedure(sIdx) {
+            const sop = getActiveSOP();
+            sop.subProsedur.splice(sIdx, 1);
+            saveLocalData();
+            renderProceduresEditor(sop.subProsedur);
+            renderPreview();
+            lucide.createIcons();
+        }
+
+        function updateSubField(sIdx, field, val) {
+            const sop = getActiveSOP();
+            sop.subProsedur[sIdx][field] = val;
+            saveLocalData();
+            renderPreview();
+        }
+
+        function addStep(sIdx) {
+            const sop = getActiveSOP();
+            sop.subProsedur[sIdx].steps.push('');
+            saveLocalData();
+            renderProceduresEditor(sop.subProsedur);
+            renderPreview();
+            lucide.createIcons();
+        }
+
+        function updateStep(sIdx, stIdx, val) {
+            const sop = getActiveSOP();
+            sop.subProsedur[sIdx].steps[stIdx] = val;
+            saveLocalData();
+            renderPreview();
+        }
+
+        function removeStep(sIdx, stIdx) {
+            const sop = getActiveSOP();
+            sop.subProsedur[sIdx].steps.splice(stIdx, 1);
+            saveLocalData();
+            renderProceduresEditor(sop.subProsedur);
+            renderPreview();
+            lucide.createIcons();
+        }
+
+        // Render A4 Preview
+        function renderPreview() {
+            const sop = getActiveSOP();
+            if (!sop) return;
+
+            const sheet = document.getElementById('a4-sheet');
+
+            sheet.innerHTML = `
+                <!-- SVG Filter untuk efek stempel / cap tradisional -->
+                <svg class="hidden" width="0" height="0">
+                    <defs>
+                        <filter id="stamp-texture" x="-5%" y="-5%" width="110%" height="110%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" result="noise"/>
+                            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+                        </filter>
+                    </defs>
+                </svg>
+
+                <div class="flex-1 flex flex-col">
+                    <!-- HEADER: Presisi sesuai referensi -->
+                    <div class="relative overflow-hidden bg-white pt-6 pb-4 px-8 flex items-center justify-between min-h-[112px]">
+                        <div class="flex items-center gap-4 z-10 max-w-[66%]">
+                            <!-- Stempel Hong Tang dengan border luar & tekstur cap -->
+                            <div class="w-[68px] h-[68px] rounded-[12px] border-[2.5px] border-[#b01c1c] p-[3px] bg-white shrink-0" style="filter: url(#stamp-texture);">
+                                <div class="w-full h-full rounded-[8px] bg-[#b01c1c] flex flex-col items-center justify-center text-white font-bold text-[26px] stamp-font leading-[1.02] tracking-tighter">
+                                    <span>紅</span>
+                                    <span>糖</span>
+                                </div>
+                            </div>
+                            <div class="pt-0.5">
+                                <div class="text-[26px] font-extrabold tracking-tight text-[#b90000] leading-none uppercase">${escapeHtml(sop.warehouse)}</div>
+                                <div class="text-[11px] text-black mt-2 leading-[1.35] font-bold" style="font-family: 'Georgia', 'Times New Roman', serif;">
+                                    ${escapeHtml(sop.address)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pola Kisi Oriental di Kanan Atas (pudar ke kiri seperti referensi) -->
+                        <div class="absolute right-0 top-0 bottom-0 w-[44%] oriental-pattern-dense pointer-events-none"
+                             style="-webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 66%, rgba(0,0,0,0.45) 86%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to left, rgba(0,0,0,1) 66%, rgba(0,0,0,0.45) 86%, rgba(0,0,0,0) 100%);">
+                        </div>
+                    </div>
+
+                    <!-- Garis Pemisah Header dengan Ornamen Tengah -->
+                    <div class="relative flex items-center justify-center w-full mb-7 px-2">
+                        <div class="flex-1 h-[1.5px] bg-[#8b1a1a]"></div>
+                        <div class="px-2.5 flex items-center justify-center">
+                            <svg class="w-6 h-5 text-[#8b1a1a]" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                                <rect x="6" y="3" width="16" height="16" rx="1"/>
+                                <line x1="11" y1="3" x2="11" y2="19"/>
+                                <line x1="17" y1="3" x2="17" y2="19"/>
+                                <line x1="6" y1="8.5" x2="22" y2="8.5"/>
+                                <line x1="6" y1="13.5" x2="22" y2="13.5"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 h-[1.5px] bg-[#8b1a1a]"></div>
+                    </div>
+
+                    <!-- Judul Dokumen Rata Tengah -->
+                    <div class="text-center px-10 mb-6">
+                        <div class="text-lg font-extrabold tracking-wide text-gray-900 uppercase leading-tight">${escapeHtml(sop.headerTitle)}</div>
+                        <div class="text-sm font-extrabold text-gray-900 uppercase mt-1 tracking-wide">${escapeHtml(sop.title)}</div>
+                        <div class="text-sm font-extrabold text-[#881313] uppercase mt-1 tracking-widest">${escapeHtml(sop.brand)}</div>
+                    </div>
+
+                    <!-- ISI DOKUMEN -->
+                    <div class="px-10 sm:px-12 pb-6 flex-1">
+                        <!-- 1. Tujuan -->
+                        <div class="mb-4">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-1.5">1. &nbsp;Tujuan</h3>
+                            <ul class="list-disc list-outside ml-8 text-[11.5px] text-gray-800 space-y-1 leading-relaxed">
+                                ${(sop.tujuan || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- 2. Bahan dan Alat -->
+                        <div class="mb-4">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-1.5">2. &nbsp;Bahan dan Alat</h3>
+                            <ul class="list-disc list-outside ml-8 text-[11.5px] text-gray-800 space-y-1 leading-relaxed">
+                                ${(sop.alat || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- 3. Penanggung Jawab -->
+                        <div class="mb-4">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-1.5">3. &nbsp;Penanggung Jawab</h3>
+                            <ul class="list-disc list-outside ml-8 text-[11.5px] text-gray-800 space-y-1 leading-relaxed">
+                                ${(sop.pic || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- 4. Prosedur -->
+                        <div class="mb-6">
+                            <h3 class="text-xs font-extrabold text-gray-900 mb-2">4. &nbsp;${escapeHtml(sop.prosedurTitle || 'Prosedur Pelaksanaan')}</h3>
+                            <div class="space-y-3 ml-4">
+                                ${(sop.subProsedur || []).map(sub => `
+                                    <div>
+                                        <div class="text-[11.5px] font-bold text-gray-900 mb-1">${escapeHtml(sub.code)} &nbsp;${escapeHtml(sub.title)}</div>
+                                        <ul class="list-disc list-outside ml-6 text-[11.5px] text-gray-800 space-y-1 leading-relaxed text-justify">
+                                            ${(sub.steps || []).map(step => `<li>${escapeHtml(step)}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Penutup & Tanda Tangan -->
+                        <div class="mt-6 pt-2">
+                            <p class="text-[11.5px] text-gray-800 mb-6">${escapeHtml(sop.closing)}</p>
+                            <div class="inline-block text-center min-w-[160px]">
+                                <div class="text-[11.5px] text-gray-800 mb-2">${escapeHtml(sop.regards)}</div>
+                                <div class="flex justify-center items-center h-12 my-1">
+                                    <svg class="w-28 h-10 text-gray-800" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M10 30 C 16 8, 22 8, 24 26 C 27 32, 34 12, 38 14 C 42 16, 42 28, 48 26 C 56 22, 72 20, 108 18"/>
+                                    </svg>
+                                </div>
+                                <div class="border-t border-gray-500 pt-1.5 text-xs font-extrabold text-gray-900">${escapeHtml(sop.signer)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOOTER: Presisi sesuai referensi (garis atas terputus tipis di tengah, lengkungan sudut mulus, 4 logo brand) -->
+                <div class="relative h-[86px] bg-white overflow-hidden flex items-center justify-center shrink-0">
+                    <!-- Garis batas atas kiri & kanan (celah kecil di tengah sesuai referensi) -->
+                    <div class="absolute top-0 left-0 right-0 flex items-center">
+                        <div class="flex-1 h-[1.5px] bg-[#8b1a1a]"></div>
+                        <div class="w-16 h-[1.5px] bg-transparent"></div>
+                        <div class="flex-1 h-[1.5px] bg-[#8b1a1a]"></div>
+                    </div>
+                    <!-- Garis batas bawah penuh -->
+                    <div class="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#8b1a1a]"></div>
+
+                    <!-- Ornamen Sudut Kiri (Lengkungan mulus dengan pola kisi) -->
+                    <div class="absolute left-0 top-0 bottom-0 w-[108px] overflow-hidden pointer-events-none">
+                        <div class="w-full h-full oriental-pattern-dense" style="clip-path: path('M 0 0 L 24 0 Q 34 52 108 72 L 108 86 L 0 86 Z');"></div>
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 108 86" preserveAspectRatio="none">
+                            <path d="M 24 0 Q 34 52 108 72" fill="none" stroke="#8b1a1a" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+
+                    <!-- 4 Logo Brand di Tengah -->
+                    <div class="flex items-center justify-center gap-6 sm:gap-9 z-10 px-20">
+                        <!-- 1. Hong Tang -->
+                        <div class="flex items-center gap-2">
+                            <div class="w-9 h-9 rounded-[6px] border border-[#b01c1c] p-[1.5px] bg-white shrink-0">
+                                <div class="w-full h-full rounded-[4px] bg-[#b01c1c] flex flex-col items-center justify-center text-white font-bold text-[11px] stamp-font leading-none">
+                                    <span>紅</span><span>糖</span>
+                                </div>
+                            </div>
+                            <div class="leading-none">
+                                <div class="text-[12px] font-extrabold text-[#b01c1c] tracking-wide">HONG</div>
+                                <div class="text-[12px] font-extrabold text-[#b01c1c] tracking-wide">TANG</div>
+                                <div class="text-[5.5px] text-[#b01c1c] mt-0.5 whitespace-nowrap tracking-tight">— Healthy Asian Dessert</div>
+                            </div>
+                        </div>
+
+                        <div class="w-[1px] h-7 bg-[#cbb26a]"></div>
+
+                        <!-- 2. Cafe Canton -->
+                        <div class="flex flex-col items-center justify-center leading-none">
+                            <svg class="w-5 h-5 text-[#ff574a] mb-1" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2.5c1.5 2.5 3.8 2.8 5.2 1.8-.3 2.2.4 4.2 2.8 5.4-2.3 1.4-3.2 3.3-2.4 5.5-2.1-.6-4.2-.1-5.6 2.3-1.4-2.4-3.5-2.9-5.6-2.3.8-2.2-.1-4.1-2.4-5.5 2.4-1.2 3.1-3.2 2.8-5.4 1.4 1 3.7.7 5.2-1.8z"/>
+                                <circle cx="12" cy="11.2" r="2.1" fill="white"/>
+                            </svg>
+                            <div class="text-[9px] font-bold text-[#e64a3e] tracking-[0.2em] whitespace-nowrap">CAFE CANTON</div>
+                        </div>
+
+                        <div class="w-[1px] h-7 bg-[#cbb26a]"></div>
+
+                        <!-- 3. 1868 Curry House -->
+                        <div class="flex flex-col items-center justify-center leading-none">
+                            <div class="flex items-center gap-0.5">
+                                <span class="text-[#d98a16] text-[8px]">♦</span>
+                                <span class="text-[19px] font-black text-[#f4b41a] tracking-tight" style="-webkit-text-stroke: 0.9px #9e2a2b;">1868</span>
+                                <span class="text-[#d98a16] text-[8px]">♦</span>
+                            </div>
+                            <div class="text-[7.5px] font-extrabold text-[#9e2a2b] tracking-widest mt-0.5 whitespace-nowrap">CURRY HOUSE</div>
+                            <div class="text-[5.5px] text-gray-600 mt-0.5 tracking-widest">カレーハウス</div>
+                        </div>
+
+                        <div class="w-[1px] h-7 bg-[#cbb26a]"></div>
+
+                        <!-- 4. T'Chew Handmade -->
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-[5px] border-[1.5px] border-[#3d4a57] flex items-center justify-center text-[#3d4a57] font-bold text-[9px] stamp-font leading-[1.05] text-center shrink-0">
+                                手潮<br>作州
+                            </div>
+                            <div class="leading-none">
+                                <div class="text-[11px] font-extrabold text-[#2b3440] tracking-wider whitespace-nowrap">T'CHEW</div>
+                                <div class="text-[6.5px] text-[#55606e] tracking-[0.16em] mt-0.5">HANDMADE</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ornamen Sudut Kanan (Lengkungan mulus dengan pola kisi) -->
+                    <div class="absolute right-0 top-0 bottom-0 w-[108px] overflow-hidden pointer-events-none">
+                        <div class="w-full h-full oriental-pattern-dense" style="clip-path: path('M 108 0 L 84 0 Q 74 52 0 72 L 0 86 L 108 86 Z');"></div>
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 108 86" preserveAspectRatio="none">
+                            <path d="M 84 0 Q 74 52 0 72" fill="none" stroke="#8b1a1a" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                </div>
+            `;
+        }
+
+        function printPDF() {
+            if (currentView !== 'preview') {
+                switchView('preview');
+            }
+            setTimeout(() => {
+                window.print();
+            }, 250);
+        }
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
