@@ -62,41 +62,66 @@
         /* Print Styles for Clean PDF Export */
         @media print {
             @page {
-                size: A4;
-                margin: 0;
+                size: A4 portrait;
+                margin: 0mm;
             }
-            body {
+            html, body {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 0 !important;
                 background: white !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                overflow: hidden !important;
+                display: block !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .no-print {
                 display: none !important;
+            }
+            #main-layout, main {
+                display: block !important;
+                width: 210mm !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
             }
             #preview-container {
                 padding: 0 !important;
                 margin: 0 !important;
                 background: white !important;
                 overflow: visible !important;
+                width: 210mm !important;
                 height: auto !important;
                 display: block !important;
             }
             #a4-scale-wrapper {
-                width: 100% !important;
+                width: 210mm !important;
                 height: auto !important;
                 margin: 0 !important;
+                padding: 0 !important;
             }
             .a4-paper {
-                width: 100% !important;
+                width: 210mm !important;
+                height: 297mm !important;
                 min-height: 297mm !important;
+                max-height: 297mm !important;
                 transform: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
                 border: none !important;
-            }
-            #main-layout {
-                display: block !important;
-                height: auto !important;
+                overflow: hidden !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
             }
         }
     </style>
@@ -1495,7 +1520,7 @@
                                 <div class="text-left leading-none">
                                     <div class="text-[10px] font-extrabold text-gray-800 tracking-tight">T'CHEW</div>
                                     <div class="text-[5.5px] text-gray-600 tracking-widest mt-0.5">HANDMADE</div>
-                              </div>
+                                </div>
                             </div>
                         </div>
                     </div>
